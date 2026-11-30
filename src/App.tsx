@@ -72,10 +72,10 @@ export default function App() {
             VPS 179.253.65.190 · igrovoikompas.ru/youtube/
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-            YouTube Telegram Bot (yt-dlp + Docker)
+            Video Downloader Telegram Bot (YouTube, Instagram, X.com)
           </h1>
           <p className="text-sm text-slate-400 max-w-2xl">
-            Исходный код Python-бота, Dockerfile и Nginx-конфигурация находятся в папке{' '}
+            Исходный код Python-бота на yt-dlp, Dockerfile и Nginx-конфигурация находятся в папке{' '}
             <code className="rounded bg-slate-900 px-1.5 py-0.5 text-slate-200">bot/</code>.
           </p>
         </header>

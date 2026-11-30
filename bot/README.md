@@ -1,6 +1,6 @@
-# YouTube Downloader Telegram Bot — деплой на VPS (179.253.65.190)
+# Video Downloader Telegram Bot — деплой на VPS (179.253.65.190)
 
-Готовый проект под путь `http://igrovoikompas.ru/youtube/` через Docker Compose и Nginx.
+Готовый проект (YouTube, Instagram, X.com) под путь `http://igrovoikompas.ru/youtube/` через Docker Compose и Nginx.
 
 ## 1. Публикация в репозиторий `doktorpull/twitch-youtube-tg-parser`
 
@@ -22,7 +22,8 @@ nano .env
 В `.env` обязательно заполните:
 - `BOT_TOKEN` — токен от `@BotFather`
 - `BOT_USERNAME` — юзернейм бота (без `@`)
-- Если сервер находится в РФ и YouTube заблокирован: укажите `YTDLP_PROXY=socks5://host.docker.internal:10808` (адрес вашего прокси-клиента на VPS) и при необходимости положите `cookies.txt` в `/opt/projects/youtube-bot/bot/data/cookies.txt`.
+- Если сервер находится в РФ и площадки заблокированы: укажите `YTDLP_PROXY=socks5://host.docker.internal:10808` (адрес вашего прокси-клиента на VPS).
+- Для авторизации (особенно актуально для Instagram и YouTube) можно положить единый `cookies.txt` в `/opt/projects/youtube-bot/bot/data/cookies.txt` или отдельные файлы `instagram_cookies.txt`, `x_cookies.txt`, `youtube_cookies.txt` в папку `data/`.
 
 ## 3. Запуск и обновление через Docker
 

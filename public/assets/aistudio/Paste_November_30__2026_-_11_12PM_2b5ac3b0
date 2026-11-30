@@ -1,0 +1,322 @@
+root@vm2254158:/opt/projects/youtube-bot/bot# docker rm -f igrovoikompas-yt-bot
+cd /opt/projects/youtube-bot/bot
+docker compose up -d --build && docker compose logs -f
+igrovoikompas-yt-bot
+[+] Building 1.6s (14/14) FINISHED                                                                                  
+ => [internal] load local bake definitions                                                                     0.0s
+ => => reading from stdin 502B                                                                                 0.0s
+ => [internal] load build definition from Dockerfile                                                           0.0s
+ => => transferring dockerfile: 434B                                                                           0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                                            0.6s
+ => [internal] load .dockerignore                                                                              0.0s
+ => => transferring context: 2B                                                                                0.0s
+ => [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c00  0.1s
+ => => resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c00  0.1s
+ => [internal] load build context                                                                              0.0s
+ => => transferring context: 64B                                                                               0.0s
+ => CACHED [2/7] RUN apt-get update && apt-get install -y --no-install-recommends     ffmpeg     ca-certifica  0.0s
+ => CACHED [3/7] WORKDIR /app                                                                                  0.0s
+ => CACHED [4/7] COPY requirements.txt .                                                                       0.0s
+ => CACHED [5/7] RUN pip install --no-cache-dir -r requirements.txt                                            0.0s
+ => CACHED [6/7] COPY bot.py .                                                                                 0.0s
+ => CACHED [7/7] RUN mkdir -p /app/data                                                                        0.0s
+ => exporting to image                                                                                         0.3s
+ => => exporting layers                                                                                        0.0s
+ => => exporting manifest sha256:8f9dd2f4b186e5c1fc1215b40c6f95fd38f07ce74788704aff82866e56b70982              0.0s
+ => => exporting config sha256:75e0bfbc88125efc6fffbae06fdd7f78844784f393d6cf37343034dfcbc7f193                0.0s
+ => => exporting attestation manifest sha256:ad4f7dd03f11fb79f8b2ff8b58d4c4b6b010cf57234014a2ed5c6cf6c4b86032  0.1s
+ => => exporting manifest list sha256:a021ad490957cc6c957d84f52db9634d7b54984888af9986a746acf12c72a3eb         0.1s
+ => => naming to docker.io/library/bot-yt-bot:latest                                                           0.0s
+ => => unpacking to docker.io/library/bot-yt-bot:latest                                                        0.0s
+ => resolving provenance for metadata file                                                                     0.0s
+[+] up 2/2
+ ✔ Image bot-yt-bot               Built                                                                         1.8s
+ ✔ Container igrovoikompas-yt-bot Started                                                                       0.5s
+igrovoikompas-yt-bot  | 2026-11-30 20:11:29,852 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:11:30,178 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x7776ae1f1d60>
+igrovoikompas-yt-bot  | 2026-11-30 20:11:30,179 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7776aba98550>, 1213902.698922983)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x7776aba585f0>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:11:35,397 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:11:35,701 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x75b061a10740>
+igrovoikompas-yt-bot  | 2026-11-30 20:11:35,701 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x75b0619de850>, 1213908.229972629)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x75b061f71640>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:11:41,011 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:11:41,323 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x7a32f3425460>
+igrovoikompas-yt-bot  | 2026-11-30 20:11:41,323 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7a32f334e850>, 1213913.845520742)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x7a32f33802f0>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:11:46,762 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:11:47,059 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x782a581cc500>
+igrovoikompas-yt-bot  | 2026-11-30 20:11:47,059 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x782a58396850>, 1213919.59474696)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x782a58852cf0>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:11:52,804 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:11:53,131 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x75e7c4e1c800>
+igrovoikompas-yt-bot  | 2026-11-30 20:11:53,132 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x75e7c4e5c550>, 1213925.641398521)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x75e7c4e1c860>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:11:59,801 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:12:00,114 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x78690f2cd0a0>
+igrovoikompas-yt-bot  | 2026-11-30 20:12:00,115 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x78690ee54550>, 1213932.637549789)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x78690f2f3680>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:12:08,391 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:12:08,717 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x787de9538da0>
+igrovoikompas-yt-bot  | 2026-11-30 20:12:08,717 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x787de94d0550>, 1213941.216561489)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x787de94908f0>
+igrovoikompas-yt-bot exited with code 1 (restarting)
+igrovoikompas-yt-bot  | 2026-11-30 20:12:20,716 [INFO] yt-bot: Запуск в режиме polling + web-страница на 0.0.0.0:8080
+igrovoikompas-yt-bot  | Traceback (most recent call last):
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 458, in <module>
+igrovoikompas-yt-bot  |     asyncio.run(main())
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+igrovoikompas-yt-bot  |     return runner.run(main)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+igrovoikompas-yt-bot  |     return self._loop.run_until_complete(task)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+igrovoikompas-yt-bot  |     return future.result()
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/app/bot.py", line 445, in main
+igrovoikompas-yt-bot  |     await bot.delete_webhook(drop_pending_updates=False)
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 1307, in delete_webhook
+igrovoikompas-yt-bot  |     return await self(call, request_timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/bot.py", line 545, in __call__
+igrovoikompas-yt-bot  |     return await self.session(self, method, timeout=request_timeout)
+igrovoikompas-yt-bot  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 268, in __call__
+igrovoikompas-yt-bot  |     return cast(TelegramType, await middleware(bot, method))
+igrovoikompas-yt-bot  |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/aiohttp.py", line 244, in make_request
+igrovoikompas-yt-bot  |     response = self.check_response(
+igrovoikompas-yt-bot  |                ^^^^^^^^^^^^^^^^^^^^
+igrovoikompas-yt-bot  |   File "/usr/local/lib/python3.12/site-packages/aiogram/client/session/base.py", line 132, in check_response
+igrovoikompas-yt-bot  |     raise TelegramNotFound(method=method, message=description)
+igrovoikompas-yt-bot  | aiogram.exceptions.TelegramNotFound: Telegram server says - Not Found
+igrovoikompas-yt-bot  | 2026-11-30 20:12:21,032 [ERROR] asyncio: Unclosed client session
+igrovoikompas-yt-bot  | client_session: <aiohttp.client.ClientSession object at 0x7788af9847d0>
+igrovoikompas-yt-bot  | 2026-11-30 20:12:21,033 [ERROR] asyncio: Unclosed connector
+igrovoikompas-yt-bot  | connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7788afb4e850>, 1213953.538087078)])']
+igrovoikompas-yt-bot  | connector: <aiohttp.connector.TCPConnector object at 0x7788b1802cf0>
+igrovoikompas-yt-bot exited with code 1 (restarting)

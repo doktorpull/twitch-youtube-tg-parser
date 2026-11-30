@@ -37,8 +37,13 @@ TELEGRAM_API_URL = os.getenv("TELEGRAM_API_URL", "https://api.telegram.org").rst
 WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0")
 WEB_PORT = int(os.getenv("WEB_PORT", "8080"))
 
-YOUTUBE_URL_RE = re.compile(
-    r"(https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|shorts/|live/|embed/)|youtu\.be/)[^\s<>\"']+)",
+MEDIA_URL_RE = re.compile(
+    r"(https?://(?:www\.|m\.|mobile\.)?(?:"
+    r"youtube\.com/(?:watch\?[^\s<>\"']*v=|shorts/|live/|embed/)|"
+    r"youtu\.be/|"
+    r"(?:instagram\.com|instagr\.am)/(?:reel|reels|p|tv|stories)/|"
+    r"(?:x\.com|twitter\.com)/[^/\s<>\"']+/status/"
+    r")[^\s<>\"']+)",
     re.IGNORECASE,
 )
 
@@ -56,30 +61,69 @@ def cleanup_old_tasks() -> None:
         PENDING_TASKS.pop(key, None)
 
 
-def base_ydl_opts() -> dict[str, Any]:
+def detect_platform(url: str) -> str:
+    lower = url.lower()
+    if "youtube.com" in lower or "youtu.be" in lower:
+        return "YouTube"
+    if "instagram.com" in lower or "instagr.am" in lower:
+        return "Instagram"
+    if "x.com" in lower or "twitter.com" in lower:
+        return "X"
+    return "Video"
+
+
+def resolve_cookies_file(platform: str) -> str | None:
+    candidates: list[Path] = []
+    if platform == "Instagram":
+        candidates.append(Path("/app/data/instagram_cookies.txt"))
+    elif platform == "X":
+        candidates.append(Path("/app/data/x_cookies.txt"))
+    elif platform == "YouTube":
+        candidates.append(Path("/app/data/youtube_cookies.txt"))
+
+    if COOKIES_FILE:
+        candidates.append(Path(COOKIES_FILE))
+
+    for path in candidates:
+        if path.is_file() and path.stat().st_size > 0:
+            return str(path)
+    return None
+
+
+def base_ydl_opts(url: str) -> dict[str, Any]:
+    platform = detect_platform(url)
     opts: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
-        "noplaylist": True,
+        "noplaylist": platform == "YouTube",
+        "playlist_items": "1",
     }
     if YTDLP_PROXY:
         opts["proxy"] = YTDLP_PROXY
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file() and Path(COOKIES_FILE).stat().st_size > 0:
-        opts["cookiefile"] = COOKIES_FILE
+    cookie_path = resolve_cookies_file(platform)
+    if cookie_path:
+        opts["cookiefile"] = cookie_path
     return opts
 
 
 def format_size(num_bytes: int | float | None) -> str:
     if not num_bytes or num_bytes <= 0:
-        return "~?"
+        return ""
     mb = num_bytes / (1024 * 1024)
     return f"~{mb:.1f} МБ"
 
 
 def probe_formats_sync(url: str) -> dict[str, Any]:
-    opts = base_ydl_opts()
+    platform = detect_platform(url)
+    opts = base_ydl_opts(url)
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
+
+    if info.get("entries"):
+        entries = [e for e in info["entries"] if e]
+        if not entries:
+            raise ValueError("Пост не содержит доступного видео")
+        info = entries[0]
 
     formats = info.get("formats") or []
     best_audio_size = 0
@@ -89,33 +133,55 @@ def probe_formats_sync(url: str) -> dict[str, Any]:
             if size > best_audio_size:
                 best_audio_size = size
 
-    target_heights = [360, 480, 720, 1080]
-    available: dict[int, int] = {}
+    all_heights: dict[int, int] = {}
+    has_video = False
 
-    for h in target_heights:
-        matching_sizes = []
-        for fmt in formats:
-            if fmt.get("vcodec") != "none" and fmt.get("height") == h:
-                v_size = fmt.get("filesize") or fmt.get("filesize_approx") or 0
-                if fmt.get("acodec") == "none":
-                    total = v_size + best_audio_size if v_size else 0
-                else:
-                    total = v_size
-                matching_sizes.append(total)
-        if matching_sizes:
-            non_zero = [s for s in matching_sizes if s > 0]
-            available[h] = min(non_zero) if non_zero else 0
+    for fmt in formats:
+        vcodec = fmt.get("vcodec")
+        ext = fmt.get("ext")
+        protocol = fmt.get("protocol")
+        if vcodec == "none" or ext == "mhtml" or protocol == "mhtml":
+            continue
+        has_video = True
+        h = fmt.get("height")
+        if not isinstance(h, int) or h < 144:
+            continue
+
+        v_size = fmt.get("filesize") or fmt.get("filesize_approx") or 0
+        if fmt.get("acodec") == "none":
+            total = v_size + best_audio_size if v_size else 0
+        else:
+            total = v_size
+
+        prev = all_heights.get(h)
+        if prev is None:
+            all_heights[h] = total
+        elif total > 0 and (prev == 0 or total < prev):
+            all_heights[h] = total
+
+    if platform == "YouTube":
+        preferred = {h: all_heights[h] for h in (360, 480, 720, 1080) if h in all_heights}
+        available = preferred if preferred else dict(sorted(all_heights.items())[:4])
+    else:
+        sorted_heights = sorted(all_heights.items())
+        if len(sorted_heights) > 5:
+            sorted_heights = sorted_heights[-5:]
+        available = dict(sorted_heights)
+
+    has_direct_video = has_video or (info.get("ext") in ("mp4", "webm", "mov") and bool(info.get("url")))
 
     return {
-        "title": info.get("title") or "YouTube Video",
+        "platform": platform,
+        "title": info.get("title") or info.get("description") or f"{platform} Video",
         "duration": info.get("duration") or 0,
         "heights": available,
+        "has_best_fallback": bool(has_direct_video and not available),
         "audio_size": best_audio_size,
     }
 
 
 def download_media_sync(url: str, mode: str, out_dir: str) -> tuple[Path, dict[str, Any]]:
-    opts = base_ydl_opts()
+    opts = base_ydl_opts(url)
     opts["outtmpl"] = f"{out_dir}/%(id)s.%(ext)s"
 
     if mode == "mp3":
@@ -133,6 +199,9 @@ def download_media_sync(url: str, mode: str, out_dir: str) -> tuple[Path, dict[s
         )
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=True)
+            if info.get("entries"):
+                entries = [e for e in info["entries"] if e]
+                info = entries[0] if entries else info
             base_path = Path(ydl.prepare_filename(info))
             mp3_path = base_path.with_suffix(".mp3")
             if not mp3_path.exists():
@@ -142,19 +211,32 @@ def download_media_sync(url: str, mode: str, out_dir: str) -> tuple[Path, dict[s
                 mp3_path = candidates[0]
             return mp3_path, info
 
-    height = int(mode)
+    if mode == "best":
+        fmt_selector = (
+            "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
+            "bestvideo+bestaudio/"
+            "best[ext=mp4]/best"
+        )
+    else:
+        height = int(mode)
+        fmt_selector = (
+            f"bestvideo[height<={height}][ext=mp4]+bestaudio[ext=m4a]/"
+            f"bestvideo[height<={height}]+bestaudio/"
+            f"best[height<={height}][ext=mp4]/"
+            f"best[height<={height}]/best"
+        )
+
     opts.update(
         {
-            "format": (
-                f"bestvideo[height<={height}][ext=mp4]+bestaudio[ext=m4a]/"
-                f"bestvideo[height<={height}]+bestaudio/"
-                f"best[height<={height}]/best"
-            ),
+            "format": fmt_selector,
             "merge_output_format": "mp4",
         }
     )
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
+        if info.get("entries"):
+            entries = [e for e in info["entries"] if e]
+            info = entries[0] if entries else info
         mp4_path = Path(ydl.prepare_filename(info)).with_suffix(".mp4")
         if not mp4_path.exists():
             candidates = list(Path(out_dir).glob("*.mp4")) + list(Path(out_dir).glob("*"))
@@ -170,20 +252,32 @@ def build_quality_keyboard(task_id: str, meta: dict[str, Any]) -> InlineKeyboard
 
     for h in sorted(heights.keys()):
         size_label = format_size(heights[h])
+        suffix = f" ({size_label})" if size_label else ""
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=f"🎬 {h}p ({size_label})",
+                    text=f"🎬 {h}p{suffix}",
                     callback_data=f"dl:{task_id}:{h}",
                 )
             ]
         )
 
+    if meta.get("has_best_fallback"):
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text="🎬 Скачать видео (лучшее качество)",
+                    callback_data=f"dl:{task_id}:best",
+                )
+            ]
+        )
+
     audio_label = format_size(meta.get("audio_size"))
+    audio_suffix = f" ({audio_label})" if audio_label else ""
     rows.append(
         [
             InlineKeyboardButton(
-                text=f"🎵 Только аудио MP3 ({audio_label})",
+                text=f"🎵 Только аудио MP3{audio_suffix}",
                 callback_data=f"dl:{task_id}:mp3",
             )
         ]
@@ -202,7 +296,7 @@ def build_quality_keyboard(task_id: str, meta: dict[str, Any]) -> InlineKeyboard
 @router.message(CommandStart())
 async def cmd_start(message: types.Message) -> None:
     await message.answer(
-        "Отправьте ссылку на видео или Shorts с YouTube.\n"
+        "Отправьте ссылку на видео из YouTube, Instagram (Reels/посты) или X.com (Twitter).\n"
         "Я покажу меню выбора качества, скачаю файл и удалю лишние сообщения меню."
     )
 
@@ -212,12 +306,14 @@ async def handle_text(message: types.Message) -> None:
     if not message.text:
         return
 
-    match = YOUTUBE_URL_RE.search(message.text)
+    match = MEDIA_URL_RE.search(message.text)
     if not match:
-        await message.answer("Пришлите корректную ссылку на YouTube (youtube.com или youtu.be).")
+        await message.answer(
+            "Пришлите корректную ссылку на YouTube, Instagram (Reels/пост) или X.com."
+        )
         return
 
-    url = match.group(1)
+    url = match.group(1).rstrip(".,);!?")
     cleanup_old_tasks()
 
     status_msg = await message.answer("🔍 Проверяю доступные форматы...")
@@ -228,7 +324,7 @@ async def handle_text(message: types.Message) -> None:
         await status_msg.edit_text(f"Не удалось получить данные о видео: {exc}")
         return
 
-    if not meta["heights"] and not meta.get("audio_size"):
+    if not meta["heights"] and not meta.get("has_best_fallback") and not meta.get("audio_size"):
         await status_msg.edit_text("Не найдено подходящих форматов для скачивания.")
         return
 
@@ -240,9 +336,10 @@ async def handle_text(message: types.Message) -> None:
         "created_at": time.time(),
     }
 
-    safe_title = html.escape(meta["title"])
+    safe_title = html.escape(meta["title"][:200])
+    platform = html.escape(meta["platform"])
     await status_msg.edit_text(
-        f"<b>{safe_title}</b>\n\nВыберите качество для скачивания:",
+        f"[{platform}] <b>{safe_title}</b>\n\nВыберите качество для скачивания:",
         parse_mode="HTML",
         reply_markup=build_quality_keyboard(task_id, meta),
     )
@@ -299,7 +396,12 @@ async def handle_download(callback: types.CallbackQuery, bot: Bot) -> None:
         except Exception:
             pass
 
-    quality_label = "MP3" if mode == "mp3" else f"{mode}p"
+    if mode == "mp3":
+        quality_label = "MP3"
+    elif mode == "best":
+        quality_label = "лучшее качество"
+    else:
+        quality_label = f"{mode}p"
     progress_msg = await bot.send_message(chat_id, f"⏳ Скачиваю ({quality_label})...")
 
     try:
@@ -362,7 +464,7 @@ async def web_index(_request: web.Request) -> web.Response:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>YouTube Downloader Bot — igrovoikompas.ru</title>
+  <title>Video Downloader Bot — igrovoikompas.ru</title>
   <style>
     body {{
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -385,8 +487,8 @@ async def web_index(_request: web.Request) -> web.Response:
 </head>
 <body>
   <div class="card">
-    <h1>YouTube Downloader Telegram Bot</h1>
-    <p>Отправьте боту ссылку на YouTube, выберите нужное качество видео или MP3 и получите файл в ответ.</p>
+    <h1>Video Downloader Telegram Bot</h1>
+    <p>Отправьте боту ссылку на YouTube, Instagram или X.com, выберите нужное качество видео или MP3 и получите файл в ответ.</p>
     {bot_link_html}
     <div class="meta">Режим: {html.escape(BOT_MODE)} · Сервис активен</div>
   </div>
