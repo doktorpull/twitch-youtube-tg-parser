@@ -1,0 +1,33 @@
+services:
+  yt-bot:
+    build: .
+    container_name: igrovoikompas-yt-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8085:8080"
+    volumes:
+      # Положите cookies.txt в папку ./data на VPS, чтобы yt-dlp автоматически его подхватил
+      - ./data:/app/data
+    extra_hosts:
+      # Позволяет обращаться к локальному прокси (например, Xray/SOCKS5) на хосте VPS
+      - "host.docker.internal:host-gateway"
+
+  # Опционально: локальный Telegram Bot API для отправки файлов до 2 ГБ (вместо лимита 50 МБ).
+  # Чтобы включить, раскомментируйте блок ниже, укажите TELEGRAM_API_ID и TELEGRAM_API_HASH в .env
+  # и задайте TELEGRAM_API_URL=http://telegram-bot-api:8081
+  #
+  # telegram-bot-api:
+  #   image: aiogram/telegram-bot-api:latest
+  #   container_name: telegram-bot-api
+  #   restart: unless-stopped
+  #   environment:
+  #     TELEGRAM_API_ID: "${TELEGRAM_API_ID}"
+  #     TELEGRAM_API_HASH: "${TELEGRAM_API_HASH}"
+  #     TELEGRAM_LOCAL: "1"
+  #   volumes:
+  #     - tg_api_data:/var/lib/telegram-bot-api
+  #
+  # volumes:
+  #   tg_api_data:

@@ -1,0 +1,6 @@
+{
+  "name": "YouTube Telegram Bot Deploy",
+  "description": "Docker setup and deployment guide for yt-dlp Telegram bot on igrovoikompas.ru/youtube/",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
